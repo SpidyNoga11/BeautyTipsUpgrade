@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>העור שלי – מדריך טיפוח</title>
+<style>
+  :root { --bg:#fdf7f8; --card:#fff; --ink:#3a2e33; --muted:#7b6b72; --accent:#c2547a; --accent-soft:#f6dbe5; --ok:#2e7d55; --err:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:var(--accent); color:#fff; padding:24px 16px; text-align:center; }
+  header h1 { margin:0 0 4px; font-size:1.8rem; }
+  header p { margin:0; opacity:.9; }
+  nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:12px 16px; background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; }
+  nav button { border:0; background:var(--accent-soft); color:var(--accent); padding:8px 16px; border-radius:20px; cursor:pointer; font-size:1rem; }
+  nav button.active { background:var(--accent); color:#fff; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  section { display:none; } section.active { display:block; }
+  .card { background:var(--card); border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  label { display:block; margin:10px 0 4px; font-weight:600; }
+  select, input, textarea { width:100%; padding:9px; border:1px solid #ddd; border-radius:8px; font-size:1rem; font-family:inherit; }
+  .btn { background:var(--accent); color:#fff; border:0; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:1rem; margin-top:12px; }
+  .btn.small { padding:6px 12px; font-size:.9rem; margin:4px; }
+  .btn.ghost { background:var(--accent-soft); color:var(--accent); }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .num { background:var(--accent); color:#fff; border-radius:50%; min-width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .badge { display:inline-block; background:var(--accent-soft); color:var(--accent); padding:2px 10px; border-radius:12px; font-size:.85rem; margin-left:4px; }
+  .signed { border-top:1px dashed #ddd; margin-top:10px; padding-top:8px; font-size:.92rem; color:var(--muted); }
+  .verified { color:var(--ok); font-weight:600; }
+  .msg { padding:10px; border-radius:8px; margin-top:10px; }
+  .msg.ok { background:#e6f4ec; color:var(--ok); } .msg.err { background:#fbe9e7; color:var(--err); }
+  .muted { color:var(--muted); }
+  .slots { display:flex; flex-wrap:wrap; }
+  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:640px){ .two{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>העור שלי 🌸</h1>
+  <p>עצות ברורות, מוצרים בהמלצת אנשי מקצוע, ותור לטיפול בלי לחכות על הקו</p>
+</header>
+<nav>
+  <button data-tab="guide" class="active">עצות לפי סוג עור</button>
+  <button data-tab="slots">תורים פנויים</button>
+  <button data-tab="mine">התורים שלי</button>
+  <button data-tab="pro">אזור איש מקצוע</button>
+</nav>
+<main>
+  <div class="card" id="account-bar"></div>
+
+  <!-- דרישת משתמש 2 -->
+  <section id="guide" class="active">
+    <div class="card">
+      <label>בחרי סוג עור / נושא</label>
+      <select id="guide-cat" onchange="loadGuide()"></select>
+      <p id="guide-desc" class="muted"></p>
+    </div>
+    <div id="guide-content"></div>
+  </section>
+
+  <!-- דרישת משתמש 3 -->
+  <section id="slots">
+    <div class="card two">
+      <div><label>איש/ת מקצוע</label><select id="f-pro" onchange="loadSlots()"><option value="">כל אנשי המקצוע</option></select></div>
+      <div><label>סוג טיפול</label><select id="f-type" onchange="loadSlots()"><option value="">כל סוגי הטיפול</option></select></div>
+    </div>
+    <div id="slots-msg"></div>
+    <div id="slot-list" class="grid"></div>
+  </section>
+
+  <!-- דרישות משתמש 3–4 -->
+  <section id="mine">
+    <div id="mine-list"></div>
+  </section>
+
+  <!-- דרישת משתמש 5 -->
+  <section id="pro">
+    <div id="pro-area"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let categories = [];
+let me = null;   // logged-in client
+let pro = null;  // logged-in professional (the server keeps the login in a session cookie)
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', ...opts });
+  const data = res.status === 204 ? null : await res.json();
+  if (res.status === 401 && (me || pro)) { me = null; pro = null; renderAccount(); } // session expired
+  if (!res.ok) {
+    const fields = data && data.fields ? ' – ' + Object.values(data.fields).join(', ') : '';
+    throw new Error((data && data.error || 'שגיאה') + fields);
+  }
+  return data;
+}
+const post = (url, body) => api(url, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+const msg = (el, text, ok) => { el.innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>`; };
+const fmt = dt => new Date(dt).toLocaleString('he-IL', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
+const isFuture = dt => new Date(dt) > new Date();
+const statusName = { AVAILABLE: 'פנוי', BOOKED: 'נקבע' };
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(tab) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === tab));
+  if (tab === 'guide') loadGuide();
+  if (tab === 'slots') loadSlots();
+  if (tab === 'mine') loadMine();
+  if (tab === 'pro') renderPro();
+}
+
+// ---------- חשבון (דרישת משתמש 1) ----------
+function renderAccount() {
+  const bar = $('account-bar');
+  if (me) {
+    bar.innerHTML = `<div class="row"><span>שלום <strong>${esc(me.fullName)}</strong> 👋</span><button class="btn small ghost" onclick="logout()">התנתקות</button></div>`;
+    return;
+  }
+  if (pro) {
+    bar.innerHTML = `<div class="row"><span>מחובר/ת כאיש/ת מקצוע: <strong>${esc(pro.fullName)}</strong></span><button class="btn small ghost" onclick="logout()">התנתקות</button></div>`;
+    return;
+  }
+  bar.innerHTML = `
+    <strong>כניסה / הרשמה ללקוחות</strong> <span class="muted">(לקביעת תורים. לקוחה לדוגמה: shira@example.com / 123456)</span>
+    <div class="grid">
+      <div><label>אימייל</label><input id="acc-email" type="email"></div>
+      <div><label>סיסמה</label><input id="acc-pass" type="password"></div>
+      <div><label>שם מלא (להרשמה)</label><input id="acc-name"></div>
+      <div><label>טלפון (להרשמה, לא חובה)</label><input id="acc-phone" placeholder="050-1234567"></div>
+    </div>
+    <button class="btn" onclick="login()">כניסה</button>
+    <button class="btn ghost" onclick="register()">הרשמה</button>
+    <div id="acc-msg"></div>`;
+}
+async function login() {
+  try { me = await post('/api/users/login', { email: $('acc-email').value, password: $('acc-pass').value }); pro = null; afterAuth(); }
+  catch (e) { msg($('acc-msg'), e.message, false); }
+}
+async function register() {
+  try {
+    me = await post('/api/users/register', { fullName: $('acc-name').value, email: $('acc-email').value,
+      password: $('acc-pass').value, phone: $('acc-phone').value || null });
+    pro = null; afterAuth();
+  } catch (e) { msg($('acc-msg'), e.message, false); }
+}
+async function logout() {
+  try { await post('/api/users/logout'); } catch (e) {}
+  me = null; pro = null; afterAuth();
+}
+function afterAuth() {
+  renderAccount();
+  const active = document.querySelector('nav button.active').dataset.tab;
+  showTab(active);
+}
+
+// ---------- עצות (דרישות מערכת 2.1–2.3) ----------
+async function loadGuide() {
+  if (!$('guide-cat').value) return;
+  const g = await api(`/api/categories/${$('guide-cat').value}/guide`);
+  $('guide-desc').textContent = g.category.description || '';
+  const tips = g.tips.map((t, i) => `<div class="card">
+      <div class="step"><div class="num">${i + 1}</div><div>
+        <h3 style="margin:0 0 4px">${esc(t.tipTitle)}</h3>
+        <div>${esc(t.content)}</div>
+        ${t.recommendedProduct ? `<div style="margin-top:8px"><span class="badge">מוצר מומלץ</span> <strong>${esc(t.recommendedProduct)}</strong></div>` : ''}
+        <div class="signed"><span class="verified">✔ בהמלצת:</span> ${esc(t.professionalName)} – ${esc(t.professionalSpecialty)}</div>
+      </div></div></div>`).join('');
+  const empty = g.emptyMessage ? `<div class="card"><p class="muted" style="margin:0">${esc(g.emptyMessage)}</p></div>` : '';
+  const pros = g.professionals.map(p => `<span class="badge">${esc(p.fullName)}</span>`).join(' ');
+  $('guide-content').innerHTML = `<h2>עצות ומוצרים – ${esc(g.category.title)}</h2>${tips}${empty}
+    ${g.professionals.length ? `<div class="card"><h3>רוצה טיפול מותאם?</h3>אנשי המקצוע שכתבו את העצות: ${pros}
+      <br><button class="btn" onclick="showTab('slots')">לתורים פנויים ←</button></div>` : ''}`;
+}
+
+// ---------- תורים פנויים (דרישות מערכת 3.1–3.3) ----------
+async function loadSlots() {
+  const proSel = $('f-pro').value, typeSel = $('f-type').value;
+  const types = await api('/api/appointments/treatment-types');
+  $('f-type').innerHTML = '<option value="">כל סוגי הטיפול</option>' +
+    types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  $('f-type').value = types.includes(typeSel) ? typeSel : '';
+  const q = new URLSearchParams();
+  if (proSel) q.set('professionalId', proSel);
+  if ($('f-type').value) q.set('treatmentType', $('f-type').value);
+  const list = await api('/api/appointments/available?' + q);
+  $('slot-list').innerHTML = list.map(a => `<div class="card">
+      <strong>${fmt(a.appointmentTime)}</strong>
+      <div><span class="badge">${esc(a.treatmentType)}</span></div>
+      <div style="margin-top:6px">${esc(a.professionalName)}</div>
+      <div class="muted">${esc(a.professionalSpecialty)}</div>
+      ${a.clinicLocation ? `<div class="muted">📍 ${esc(a.clinicLocation)}</div>` : ''}
+      <button class="btn small" onclick="book(${a.id})">קבע תור</button>
+    </div>`).join('') || '<p class="muted">אין כרגע תורים פנויים לפי הסינון שבחרת.</p>';
+}
+
+async function book(id) {
+  if (!me) { msg($('slots-msg'), 'יש להתחבר או להירשם כלקוחה (למעלה) כדי לקבוע תור', false); return; }
+  try {
+    const a = await post(`/api/appointments/${id}/book`);
+    msg($('slots-msg'), `התור נקבע! ${fmt(a.appointmentTime)} – ${a.treatmentType} אצל ${a.professionalName}. הוא מופיע עכשיו ב"התורים שלי".`, true);
+  } catch (e) { msg($('slots-msg'), e.message, false); }
+  loadSlots(); // the booked slot disappears from the list
+}
+
+// ---------- התורים שלי (דרישות משתמש 3–4) ----------
+async function loadMine() {
+  if (!me) { $('mine-list').innerHTML = '<p class="muted">יש להתחבר כלקוחה כדי לראות את התורים שלך.</p>'; return; }
+  try {
+    const list = await api(`/api/users/${me.id}/appointments`);
+    $('mine-list').innerHTML = list.map(a => `<div class="card row">
+      <span><strong>${fmt(a.appointmentTime)}</strong> · ${esc(a.treatmentType)} · ${esc(a.professionalName)}${a.clinicLocation ? ' · 📍 ' + esc(a.clinicLocation) : ''}</span>
+      ${isFuture(a.appointmentTime) ? `<button class="btn small" onclick="cancelAppt(${a.id})">ביטול תור</button>` : '<span class="badge">עבר</span>'}
+    </div>`).join('') || '<p class="muted">אין תורים עדיין.</p>';
+  } catch (e) { msg($('mine-list'), e.message, false); }
+}
+
+async function cancelAppt(id) {
+  try { await api(`/api/appointments/${id}/cancel`, { method: 'PATCH' }); loadMine(); }
+  catch (e) { alert(e.message); }
+}
+
+// ---------- אזור איש מקצוע (דרישת משתמש 5) ----------
+function renderPro() {
+  const area = $('pro-area');
+  if (!pro) {
+    area.innerHTML = `<div class="two">
+      <div class="card">
+        <h2 style="margin-top:0">כניסת אנשי מקצוע</h2>
+        <p class="muted">לדוגמה: dana@example.com / 123456</p>
+        <label>אימייל</label><input id="pro-email" type="email">
+        <label>סיסמה</label><input id="pro-pass" type="password">
+        <button class="btn" onclick="proLogin()">כניסה</button>
+        <div id="pro-msg"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">הרשמת איש/ת מקצוע</h2>
+        <p class="muted">ההרשמה מאושרת רק לבעלי רישיון בתוקף שמופיעים במאגר אנשי המקצוע המורשים.</p>
+        <label>שם מלא (כפי שמופיע ברישיון)</label><input id="reg-name" maxlength="100">
+        <label>מספר רישיון</label><input id="reg-license" maxlength="30" placeholder="למשל: COS-2020-11873">
+        <label>מיקום הקליניקה</label><input id="reg-clinic" maxlength="150" placeholder="עיר, רחוב ומספר">
+        <label>אימייל</label><input id="reg-email" type="email">
+        <label>סיסמה</label><input id="reg-pass" type="password">
+        <button class="btn" onclick="proRegister()">בדיקת רישיון והרשמה</button>
+        <div id="reg-msg"></div>
+      </div></div>`;
+    return;
+  }
+  const cats = categories.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+  area.innerHTML = `
+    <div class="card"><strong>${esc(pro.fullName)}</strong> · ${esc(pro.specialty)}
+      ${pro.clinicLocation ? ` · 📍 ${esc(pro.clinicLocation)}` : ''}
+      ${pro.licenseNumber ? ` · <span class="verified">✔ רישיון ${esc(pro.licenseNumber)} אומת</span>` : ''}</div>
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-top:0">הוספת חלון זמן פנוי</h3>
+        <label>מועד</label><input id="slot-time" type="datetime-local">
+        <label>סוג טיפול</label><input id="slot-type" maxlength="100" placeholder="למשל: טיפול פנים">
+        <button class="btn" onclick="addSlot()">הוספה ליומן</button>
+        <div id="slot-msg"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">פרסום עצה והמלצת מוצר</h3>
+        <label>סוג עור / נושא</label><select id="tip-cat">${cats}</select>
+        <label>כותרת</label><input id="tip-title" maxlength="150">
+        <label>העצה</label><textarea id="tip-content" rows="3"></textarea>
+        <label>מוצר מומלץ (לא חובה)</label><input id="tip-product" maxlength="150">
+        <button class="btn" onclick="addTip()">פרסום בשמי</button>
+        <div id="tip-msg"></div>
+      </div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">היומן שלי</h3><div id="pro-cal"></div></div>`;
+  loadProCalendar();
+}
+async function proLogin() {
+  try { pro = await post('/api/professionals/login', { email: $('pro-email').value, password: $('pro-pass').value }); me = null; afterAuth(); }
+  catch (e) { msg($('pro-msg'), e.message, false); }
+}
+async function proRegister() {
+  try {
+    pro = await post('/api/professionals/register', { fullName: $('reg-name').value, licenseNumber: $('reg-license').value,
+      clinicLocation: $('reg-clinic').value, email: $('reg-email').value, password: $('reg-pass').value });
+    me = null; afterAuth();
+  } catch (e) { msg($('reg-msg'), e.message, false); }
+}
+async function addSlot() {
+  try {
+    const a = await post('/api/professionals/me/slots', { appointmentTime: $('slot-time').value || null, treatmentType: $('slot-type').value });
+    msg($('slot-msg'), `נוסף חלון פנוי: ${fmt(a.appointmentTime)}`, true);
+    loadProCalendar();
+  } catch (e) { msg($('slot-msg'), e.message, false); }
+}
+async function addTip() {
+  try {
+    await post('/api/professionals/me/tips', { categoryId: +$('tip-cat').value, tipTitle: $('tip-title').value,
+      content: $('tip-content').value, recommendedProduct: $('tip-product').value || null });
+    msg($('tip-msg'), 'העצה פורסמה בשמך', true);
+    $('tip-title').value = $('tip-content').value = $('tip-product').value = '';
+  } catch (e) { msg($('tip-msg'), e.message, false); }
+}
+async function deleteSlot(id) {
+  if (!confirm('למחוק את חלון הזמן הזה מהיומן?')) return;
+  try { await api(`/api/professionals/me/slots/${id}`, { method: 'DELETE' }); loadProCalendar(); }
+  catch (e) { alert(e.message); }
+}
+async function loadProCalendar() {
+  try {
+    const list = await api('/api/professionals/me/appointments');
+    $('pro-cal').innerHTML = list.map(a => `<div class="row" style="border-bottom:1px solid #eee;padding:6px 0">
+      <span><strong>${fmt(a.appointmentTime)}</strong> · ${esc(a.treatmentType)}</span>
+      <span>${a.status === 'BOOKED' ? `<span class="badge">נקבע</span> ${esc(a.userName)} ${a.userPhone ? '· ' + esc(a.userPhone) : ''}` : `<span class="muted">${statusName[a.status]}</span> <button class="btn small ghost" onclick="deleteSlot(${a.id})">מחיקה</button>`}</span>
+    </div>`).join('') || '<p class="muted">אין עדיין חלונות זמן ביומן.</p>';
+  } catch (e) { msg($('pro-cal'), e.message, false); }
+}
+
+// ---------- טעינה ----------
+async function init() {
+  try { me = await api('/api/users/me'); } catch (e) { me = null; }
+  if (!me) { try { pro = await api('/api/professionals/me'); } catch (e) { pro = null; } }
+  renderAccount();
+  categories = await api('/api/categories');
+  $('guide-cat').innerHTML = categories.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+  const pros = await api('/api/professionals');
+  $('f-pro').innerHTML += pros.map(p => `<option value="${p.id}">${esc(p.fullName)}</option>`).join('');
+  loadGuide();
+}
+
+init();
+</script>
+</body>
+</html>
