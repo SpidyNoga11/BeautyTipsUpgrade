@@ -18,6 +18,11 @@ code{font:13.5px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-w
 .wrap{max-width:1240px;margin:0 auto}
 .hero{background:var(--field);color:var(--fieldink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
 .hero p{font-size:18px;max-width:60ch}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px}
+.gh{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#0b0b0b;color:#fff;text-decoration:none;font-weight:600}
+.gh:focus-visible{outline:3px solid #0b0b0b;outline-offset:2px}
+:root[data-theme=dark] .gh{background:#b8f5d0;color:#0b0b0b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .gh{background:#b8f5d0;color:#0b0b0b}}
 .meta{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:26px}
 .meta div{display:flex;flex-direction:column}
 .meta b{font:700 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif}
@@ -89,6 +94,7 @@ footer{color:var(--mute);font-size:14px}
   <div class="wrap">
     <h1>תיעוד מערכת "העור שלי"</h1>
     <p>מערכת שעוזרת לנשים ולנערות להתחיל לטפח את העור: עצות ומוצרים לפי סוג עור, חתומים על ידי אנשי מקצוע מורשים, ושריון תור מיידי בלי לחכות על הקו. אנשי מקצוע נרשמים רק אם הרישיון שלהם במאגר המורשים, ומנהלים יומן ועצות באזור משלהם. Java 21, Spring Boot 3.5 ו-MySQL 8.</p>
+    <p class="links"><a class="gh" href="https://github.com/SpidyNoga11/BeautyTipsUpgrade">קוד המקור ב-GitHub ←</a> <code dir="ltr">github.com/SpidyNoga11/BeautyTipsUpgrade</code></p>
     <div class="meta">
       <div><b>6</b><span>טבלאות</span></div>
       <div><b>4</b><span>קשרי מפתח זר</span></div>
