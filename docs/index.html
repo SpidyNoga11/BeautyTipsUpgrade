@@ -1,0 +1,546 @@
+<title>תיעוד מערכת העור שלי</title>
+<meta name="claude:search" content="Technical documentation page for a college Spring Boot and MySQL project: a skincare guidance and appointment booking system. It shows an entity relationship diagram of six tables, a list of REST endpoints, a role permissions matrix, a full SQL script with mock data, and a requirements traceability table. Written in Hebrew, right to left, black and white with a mint accent. Also known as a project spec, API reference or database design document.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f0f);--ink:light-dark(#0b0b0b,#f2f2f0);--mute:light-dark(#5b5b5b,#a3a3a0);--line:light-dark(#e3e3e0,#2a2b2b);--soft:light-dark(#f5f5f3,#171818);--mint:#b8f5d0;--mint-ink:light-dark(#0b0b0b,#b8f5d0);--field:light-dark(#b8f5d0,#0e0f0f);--fieldink:light-dark(#0b0b0b,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Rubik",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Rubik",sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+code{font:13.5px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--field);color:var(--fieldink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero p{font-size:18px;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:26px}
+.meta div{display:flex;flex-direction:column}
+.meta b{font:700 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif}
+.meta span{font-size:14px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--mint);color:#0b0b0b;border-color:var(--mint);outline:none}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section+section{border-top:1px solid var(--line)}
+.lead{color:var(--mute);font-size:17px}
+.erd{background:var(--soft);border-radius:16px;padding:14px;overflow-x:auto;margin-top:18px;direction:ltr}
+.erd svg{display:block;width:100%;min-width:720px;height:auto}
+.tb{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.th{fill:var(--mint)}
+.th2{fill:var(--line)}
+.rl.dash{stroke-dasharray:6 5;stroke:var(--mute)}
+.tn{font:700 17px "Space Grotesk",sans-serif;fill:#0b0b0b}
+.cn{font:13.5px "Inter",sans-serif;fill:var(--ink)}
+.ct{font:12.5px ui-monospace,Consolas,monospace;fill:var(--mute)}
+.kp,.kf,.ku{font:700 11px ui-monospace,Consolas,monospace}
+.kp{fill:var(--ink)}.kf{fill:var(--mute)}.ku{fill:var(--mute)}
+.rl{fill:none;stroke:var(--ink);stroke-width:1.6}
+.mk{fill:none;stroke:var(--ink);stroke-width:1.6}
+.rlab{font:12px ui-monospace,Consolas,monospace;fill:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend code{color:var(--ink)}
+.rels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.rel{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rel b{display:block;text-align:right;font-family:"Space Grotesk","Rubik",sans-serif;font-size:17px;margin-bottom:4px}
+.rel span{color:var(--mute);font-size:14.5px}
+.tw{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600;font-size:13.5px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.grp td{background:var(--soft);font:700 15px "Space Grotesk","Rubik",sans-serif;padding-block:8px}
+.m{display:inline-block;font:700 12px ui-monospace,Consolas,monospace;padding:3px 8px;border-radius:6px;border:1.5px solid var(--ink)}
+.m-get{background:transparent}.m-post{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}.m-patch{background:var(--ink);color:var(--bg)}.m-delete{border-style:dashed}
+.path{white-space:nowrap;overflow-wrap:normal}
+.codes{font:12.5px ui-monospace,Consolas,monospace;color:var(--mute);white-space:nowrap}
+.perm td:nth-child(n+2):nth-child(-n+4){text-align:center}
+.perm th:nth-child(n+2):nth-child(-n+4){text-align:center}
+.y{font-weight:700;font-size:17px}.n{color:var(--mute)}.o{font-size:13px;font-weight:600;white-space:nowrap}
+.note{background:var(--soft);border-inline-start:4px solid var(--mint-ink);border-radius:10px;padding:14px 16px;margin-top:16px;max-width:none}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:18px 0}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.step b{display:block;margin-bottom:4px}
+.step code{background:var(--soft);padding:1px 5px;border-radius:4px}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px 12px 0 0}
+.codehead span{font:13px ui-monospace,Consolas,monospace}
+button{font:600 15px "Inter","Rubik",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--mint);color:#0b0b0b;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+pre{margin:0;overflow-x:auto;max-height:620px;background:var(--soft);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:16px;direction:ltr;text-align:left}
+pre code{font-size:13px;overflow-wrap:normal;white-space:pre}
+.rid{font:700 14px "Space Grotesk",sans-serif;white-space:nowrap}
+.kind{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.k-f{background:var(--mint);color:#0b0b0b}.k-n{border:1.5px solid var(--ink)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr.grp{padding:0}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack tr.grp td{padding:8px 12px}.stack tr.grp td::before{display:none}.stack td:empty{display:none}.perm td:nth-child(n+2){text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<div dir="rtl" lang="he">
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>תיעוד מערכת "העור שלי"</h1>
+    <p>מערכת שעוזרת לנשים ולנערות להתחיל לטפח את העור: עצות ומוצרים לפי סוג עור, חתומים על ידי אנשי מקצוע מורשים, ושריון תור מיידי בלי לחכות על הקו. אנשי מקצוע נרשמים רק אם הרישיון שלהם במאגר המורשים, ומנהלים יומן ועצות באזור משלהם. Java 21, Spring Boot 3.5 ו-MySQL 8.</p>
+    <div class="meta">
+      <div><b>6</b><span>טבלאות</span></div>
+      <div><b>4</b><span>קשרי מפתח זר</span></div>
+      <div><b>23</b><span>נקודות קצה</span></div>
+      <div><b>15</b><span>שורות בטבלת העקיבות</span></div>
+      <div><b>15</b><span>בדיקות אוטומטיות</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="ניווט בדף">
+  <a href="#schema">תרשים ישויות</a>
+  <a href="#endpoints">נקודות קצה</a>
+  <a href="#permissions">הרשאות</a>
+  <a href="#scripts">סקריפטים ו-Mock Data</a>
+  <a href="#traceability">עקיבות</a>
+</nav>
+
+<main>
+<section id="schema" class="band"><div class="wrap">
+  <h2>תרשים ישויות (Schema)</h2>
+  <p class="lead">מסד הנתונים <code dir="ltr">beauty_app</code>. כל הטבלאות משתמשות ב-InnoDB וב-utf8mb4, כך שעברית נשמרת כמו שצריך.</p>
+  <div class="erd"><svg viewBox="0 0 1100 600" role="img" aria-label="תרשים ישויות של מסד הנתונים beauty_app: שש טבלאות, ארבעה מפתחות זרים וקשר לוגי אחד">
+<defs>
+<marker id="one" viewBox="0 0 20 20" refX="20" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M13 3V17M8 3V17"/></marker>
+<marker id="many" viewBox="0 0 20 20" refX="20" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M20 3L7 10L20 17M20 10H7M4 3V17"/></marker>
+</defs><path class="rl" d="M390 226 H365 V91 H340" marker-start="url(#many)" marker-end="url(#one)"/><path class="rl" d="M710 118 H735 V91 H760" marker-start="url(#many)" marker-end="url(#one)"/><path class="rl" d="M920 340 V275" marker-start="url(#many)" marker-end="url(#one)"/><path class="rl" d="M760 418 H735 V431 H710" marker-start="url(#many)" marker-end="url(#one)"/><path class="rl dash" d="M760 253 H738 V310 H180 V340"/><g><rect class="tb" x="20" y="40" width="320" height="208" rx="10"/><path class="th" d="M20 50a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="34" y="65">users</text><text class="kp" x="34" y="96">PK</text><text class="cn" x="68" y="96">id</text><text class="ct" x="326" y="96" text-anchor="end">INT</text><text class="cn" x="68" y="123">full_name</text><text class="ct" x="326" y="123" text-anchor="end">VARCHAR(100)</text><text class="ku" x="34" y="150">UQ</text><text class="cn" x="68" y="150">email</text><text class="ct" x="326" y="150" text-anchor="end">VARCHAR(120)</text><text class="cn" x="68" y="177">password_hash</text><text class="ct" x="326" y="177" text-anchor="end">VARCHAR(255)</text><text class="cn" x="68" y="204">phone ?</text><text class="ct" x="326" y="204" text-anchor="end">VARCHAR(20)</text><text class="cn" x="68" y="231">created_at ?</text><text class="ct" x="326" y="231" text-anchor="end">TIMESTAMP</text></g><g><rect class="tb" x="390" y="40" width="320" height="208" rx="10"/><path class="th" d="M390 50a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="404" y="65">appointments</text><text class="kp" x="404" y="96">PK</text><text class="cn" x="438" y="96">id</text><text class="ct" x="696" y="96" text-anchor="end">INT</text><text class="kf" x="404" y="123">FK</text><text class="cn" x="438" y="123">professional_id</text><text class="ct" x="696" y="123" text-anchor="end">INT</text><text class="cn" x="438" y="150">appointment_time</text><text class="ct" x="696" y="150" text-anchor="end">DATETIME</text><text class="cn" x="438" y="177">treatment_type</text><text class="ct" x="696" y="177" text-anchor="end">VARCHAR(100)</text><text class="cn" x="438" y="204">status</text><text class="ct" x="696" y="204" text-anchor="end">ENUM(...)</text><text class="kf" x="404" y="231">FK</text><text class="cn" x="438" y="231">user_id ?</text><text class="ct" x="696" y="231" text-anchor="end">INT</text></g><g><rect class="tb" x="760" y="40" width="320" height="235" rx="10"/><path class="th" d="M760 50a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="774" y="65">professionals</text><text class="kp" x="774" y="96">PK</text><text class="cn" x="808" y="96">id</text><text class="ct" x="1066" y="96" text-anchor="end">INT</text><text class="cn" x="808" y="123">full_name</text><text class="ct" x="1066" y="123" text-anchor="end">VARCHAR(100)</text><text class="cn" x="808" y="150">specialty</text><text class="ct" x="1066" y="150" text-anchor="end">VARCHAR(100)</text><text class="ku" x="774" y="177">UQ</text><text class="cn" x="808" y="177">email</text><text class="ct" x="1066" y="177" text-anchor="end">VARCHAR(120)</text><text class="cn" x="808" y="204">password_hash</text><text class="ct" x="1066" y="204" text-anchor="end">VARCHAR(255)</text><text class="cn" x="808" y="231">clinic_location ?</text><text class="ct" x="1066" y="231" text-anchor="end">VARCHAR(150)</text><text class="ku" x="774" y="258">UQ</text><text class="cn" x="808" y="258">license_number ?</text><text class="ct" x="1066" y="258" text-anchor="end">VARCHAR(30)</text></g><g><rect class="tb" x="20" y="340" width="320" height="235" rx="10"/><path class="th2" d="M20 350a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="34" y="365">licensed_professionals</text><text class="kp" x="34" y="396">PK</text><text class="cn" x="68" y="396">id</text><text class="ct" x="326" y="396" text-anchor="end">INT</text><text class="ku" x="34" y="423">UQ</text><text class="cn" x="68" y="423">license_number</text><text class="ct" x="326" y="423" text-anchor="end">VARCHAR(30)</text><text class="cn" x="68" y="450">full_name</text><text class="ct" x="326" y="450" text-anchor="end">VARCHAR(100)</text><text class="cn" x="68" y="477">specialty</text><text class="ct" x="326" y="477" text-anchor="end">VARCHAR(100)</text><text class="cn" x="68" y="504">clinic_city ?</text><text class="ct" x="326" y="504" text-anchor="end">VARCHAR(100)</text><text class="cn" x="68" y="531">issued_by</text><text class="ct" x="326" y="531" text-anchor="end">VARCHAR(100)</text><text class="cn" x="68" y="558">valid_until</text><text class="ct" x="326" y="558" text-anchor="end">DATE</text></g><g><rect class="tb" x="390" y="380" width="320" height="127" rx="10"/><path class="th" d="M390 390a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="404" y="405">tip_categories</text><text class="kp" x="404" y="436">PK</text><text class="cn" x="438" y="436">id</text><text class="ct" x="696" y="436" text-anchor="end">INT</text><text class="ku" x="404" y="463">UQ</text><text class="cn" x="438" y="463">title</text><text class="ct" x="696" y="463" text-anchor="end">VARCHAR(100)</text><text class="cn" x="438" y="490">description ?</text><text class="ct" x="696" y="490" text-anchor="end">VARCHAR(255)</text></g><g><rect class="tb" x="760" y="340" width="320" height="208" rx="10"/><path class="th" d="M760 350a10 10 0 0 1 10-10h300a10 10 0 0 1 10 10v28h-320z"/><text class="tn" x="774" y="365">beauty_tips</text><text class="kp" x="774" y="396">PK</text><text class="cn" x="808" y="396">id</text><text class="ct" x="1066" y="396" text-anchor="end">INT</text><text class="kf" x="774" y="423">FK</text><text class="cn" x="808" y="423">category_id</text><text class="ct" x="1066" y="423" text-anchor="end">INT</text><text class="kf" x="774" y="450">FK</text><text class="cn" x="808" y="450">professional_id</text><text class="ct" x="1066" y="450" text-anchor="end">INT</text><text class="cn" x="808" y="477">tip_title</text><text class="ct" x="1066" y="477" text-anchor="end">VARCHAR(150)</text><text class="cn" x="808" y="504">content</text><text class="ct" x="1066" y="504" text-anchor="end">TEXT</text><text class="cn" x="808" y="531">recommended_product ?</text><text class="ct" x="1066" y="531" text-anchor="end">VARCHAR(150)</text></g><text class="rlab" x="930" y="312">professional_id</text><text class="rlab" x="196" y="303">license_number: בדיקה לוגית בהרשמה (לא FK)</text></svg></div>
+  <div class="legend">
+    <span><code>PK</code> מפתח ראשי</span>
+    <span><code>FK</code> מפתח זר</span>
+    <span><code>UQ</code> ערך ייחודי</span>
+    <span><code>?</code> שדה שיכול להיות ריק (NULL)</span>
+    <span>קו עם "מזלג" = צד ה"רבים", קו כפול = צד ה"אחד", קו מקווקו = קשר לוגי בלי מפתח זר</span>
+  </div>
+  <div class="rels">
+    <div class="rel"><b dir="ltr">users 1 : N appointments</b><span>לקוחה יכולה לשריין הרבה תורים. <code dir="ltr">user_id</code> ריק כל עוד התור פנוי.</span></div>
+    <div class="rel"><b dir="ltr">professionals 1 : N appointments</b><span>כל חלון זמן שייך ליומן של איש מקצוע אחד. <code dir="ltr">professional_id</code> הוא שדה חובה.</span></div>
+    <div class="rel"><b dir="ltr">professionals 1 : N beauty_tips</b><span>כל עצה וכל מוצר מומלץ חתומים על ידי איש מקצוע. אי אפשר לשמור עצה בלי חתימה.</span></div>
+    <div class="rel"><b dir="ltr">tip_categories 1 : N beauty_tips</b><span>כל עצה שייכת לקטגוריה אחת: סוג עור או נושא, למשל טיפוח שפתיים.</span></div>
+    <div class="rel"><b dir="ltr">licensed_professionals ⇢ professionals</b><span>מאגר המורשים. בהרשמה בודקים שמספר הרישיון והשם נמצאים בו ושהרישיון בתוקף. זו בדיקה בקוד, ולא מפתח זר.</span></div>
+  </div>
+  <p class="lead" style="margin-top:16px">הטבלה <code dir="ltr">appointments</code> היא היומן: איש המקצוע מוסיף חלון בסטטוס <code dir="ltr">AVAILABLE</code> (בלי <code dir="ltr">user_id</code>). כשלקוחה משריינת, הסטטוס הופך ל-<code dir="ltr">BOOKED</code> ו-<code dir="ltr">user_id</code> מקבל את ה-id שלה. כשהיא מבטלת, התור חוזר להיות <code dir="ltr">AVAILABLE</code>.</p>
+</div></section>
+
+<section id="endpoints" class="band"><div class="wrap">
+  <h2>רשימת נקודות קצה (REST API)</h2>
+  <p class="lead">כתובת הבסיס: <code dir="ltr">http://localhost:8080</code>. הבקשות והתשובות הן JSON. ההתחברות נשמרת ב-HTTP Session (עוגיית <code dir="ltr">JSESSIONID</code>), כך שהשרת, ולא הדפדפן, קובע מי מבצע כל פעולה. שגיאות מוחזרות בפורמט אחיד, עם הודעה בעברית: <code dir="ltr">{"status":409,"error":"התור כבר נתפס – בחרי מועד אחר"}</code>.</p>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>שיטה</th><th>נתיב</th><th>תיאור</th><th>גוף בקשה / פרמטרים</th><th>קודי תשובה</th><th>הרשאה נדרשת</th></tr></thead>
+    <tbody><tr class="grp"><td colspan="6">לקוחות</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/users/register</code></td><td>הרשמת לקוחה. הסיסמה נשמרת כ-BCrypt hash, והלקוחה מחוברת מיד</td><td><code dir="ltr">fullName, email, password, phone?</code></td><td dir="ltr" class="codes">201 / 400 / 409</td><td>כולם</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/users/login</code></td><td>כניסת לקוחה (נפתח session)</td><td><code dir="ltr">email, password</code></td><td dir="ltr" class="codes">200 / 400 / 409</td><td>כולם</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/users/logout</code></td><td>יציאה (גם לאיש מקצוע)</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">204</td><td>כל משתמש מחובר</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/users/me</code></td><td>הלקוחה המחוברת כרגע</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401</td><td>לקוחה</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/users/{id}</code></td><td>פרטי לקוחה (בלי password_hash)</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401 / 403</td><td>לקוחה (רק שלה)</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/users/{id}/appointments</code></td><td>&quot;התורים שלי&quot;</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401 / 403</td><td>לקוחה (רק שלה)</td></tr><tr class="grp"><td colspan="6">קטגוריות ועצות</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/categories</code></td><td>כל הקטגוריות (סוגי עור ונושאים)</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200</td><td>כולם</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/categories/{id}/guide</code></td><td>מדריך: עצות, מוצרים מומלצים ושם איש המקצוע. אם אין עצות, מוחזרת הודעה ברורה</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 404</td><td>כולם</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/tips</code></td><td>עצות לפי קטגוריה</td><td><code dir="ltr">?categoryId=</code></td><td dir="ltr" class="codes">200 / 404</td><td>כולם</td></tr><tr class="grp"><td colspan="6">תורים</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/appointments/available</code></td><td>תורים פנויים ועתידיים בלבד, עם סינון</td><td><code dir="ltr">?professionalId= &amp;treatmentType=</code></td><td dir="ltr" class="codes">200</td><td>כולם</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/appointments/treatment-types</code></td><td>סוגי הטיפול שיש להם תורים פנויים</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200</td><td>כולם</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/appointments/{id}/book</code></td><td>שריון תור. הסטטוס הופך ל-BOOKED מיד</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401 / 404 / 409</td><td>לקוחה</td></tr><tr><td><span class="m m-patch">PATCH</span></td><td><code dir="ltr" class="path">/api/appointments/{id}/cancel</code></td><td>ביטול תור עתידי. התור חוזר להיות AVAILABLE</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401 / 403 / 404 / 409</td><td>לקוחה (רק שלה)</td></tr><tr class="grp"><td colspan="6">אנשי מקצוע: ציבורי</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/professionals</code></td><td>רשימת אנשי מקצוע, אפשר לסנן לפי קטגוריה</td><td><code dir="ltr">?categoryId=</code></td><td dir="ltr" class="codes">200</td><td>כולם</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/professionals/{id}</code></td><td>פרטי איש מקצוע, כולל מיקום הקליניקה</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 404</td><td>כולם</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/professionals/{id}/tips</code></td><td>העצות שאיש המקצוע פרסם</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200</td><td>כולם</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/professionals/register</code></td><td>הרשמה, רק אם הרישיון והשם נמצאים במאגר המורשים והרישיון בתוקף</td><td><code dir="ltr">fullName, licenseNumber, clinicLocation, email, password</code></td><td dir="ltr" class="codes">201 / 400 / 409</td><td>כולם</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/professionals/login</code></td><td>כניסת איש מקצוע</td><td><code dir="ltr">email, password</code></td><td dir="ltr" class="codes">200 / 400 / 409</td><td>כולם</td></tr><tr class="grp"><td colspan="6">אזור איש המקצוע</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/professionals/me</code></td><td>איש המקצוע המחובר</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401</td><td>איש מקצוע</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/professionals/me/slots</code></td><td>הוספת חלון זמן פנוי ליומן</td><td><code dir="ltr">appointmentTime, treatmentType</code></td><td dir="ltr" class="codes">201 / 400 / 401 / 409</td><td>איש מקצוע</td></tr><tr><td><span class="m m-get">GET</span></td><td><code dir="ltr" class="path">/api/professionals/me/appointments</code></td><td>היומן שלי: חלונות פנויים ותורים שנקבעו</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">200 / 401</td><td>איש מקצוע (רק שלו)</td></tr><tr><td><span class="m m-post">POST</span></td><td><code dir="ltr" class="path">/api/professionals/me/tips</code></td><td>פרסום עצה והמלצת מוצר תחת השם שלו</td><td><code dir="ltr">categoryId, tipTitle, content, recommendedProduct?</code></td><td dir="ltr" class="codes">201 / 400 / 401 / 404</td><td>איש מקצוע</td></tr><tr><td><span class="m m-delete">DELETE</span></td><td><code dir="ltr" class="path">/api/professionals/me/slots/{id}</code></td><td>מחיקת חלון פנוי (לא תור שכבר נקבע)</td><td><code dir="ltr">–</code></td><td dir="ltr" class="codes">204 / 401 / 403 / 404 / 409</td><td>איש מקצוע (רק שלו)</td></tr></tbody>
+  </table></div>
+  <p class="lead" style="margin-top:14px">משמעות הקודים: 200/201/204 הצלחה, 400 קלט לא תקין, 401 צריך להתחבר, 403 אין הרשאה לנתונים של מישהו אחר, 404 לא נמצא, 409 הפרה של כלל עסקי (למשל תור תפוס, אימייל שכבר רשום או רישיון שלא נמצא במאגר).</p>
+</div></section>
+
+<section id="permissions" class="band"><div class="wrap">
+  <h2>טבלת הרשאות</h2>
+  <p class="lead">שלושה תפקידים: <b>אורחת</b> (לא מחוברת), <b>לקוחה</b> מחוברת ו<b>איש מקצוע</b> מחובר. כל ההרשאות בטבלה נאכפות בקוד, בשרת, דרך <code dir="ltr">SessionUser</code>, ונבדקות בבדיקות האוטומטיות.</p>
+  <div class="tw"><table class="stack perm">
+    <thead><tr><th>פעולה</th><th>אורחת</th><th>לקוחה</th><th>איש מקצוע</th><th>איך זה נאכף</th></tr></thead>
+    <tbody><tr><td>צפייה בקטגוריות, בעצות, באנשי מקצוע ובתורים פנויים</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td>פתוח לכולם, בלי התחברות</td></tr><tr><td>הרשמה וכניסה של לקוחה</td><td><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td>סיסמה נבדקת מול BCrypt, ונפתח session חדש</td></tr><tr><td>הרשמה של איש מקצוע</td><td><span class="o">רק אם מורשה</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td>RegistryLicenseVerifier: מספר רישיון ושם במאגר, ורישיון בתוקף</td></tr><tr><td>שריון תור</td><td><span class="n">–</span></td><td><span class="y">✓</span></td><td><span class="n">–</span></td><td>SessionUser.requireUser, אחרת 401</td></tr><tr><td>צפייה ב&quot;התורים שלי&quot; וביטול תור</td><td><span class="n">–</span></td><td><span class="o">רק שלה</span></td><td><span class="n">–</span></td><td>SessionUser.requireSelf, אחרת 403. ביטול רק לתור עתידי</td></tr><tr><td>הוספה ומחיקה של חלונות זמן ביומן</td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="o">רק ביומן שלו</span></td><td>SessionUser.requireProfessional, אחרת 401. מחיקה של יומן אחר מחזירה 403</td></tr><tr><td>צפייה ביומן התורים</td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="o">רק שלו</span></td><td>נלקח מה-session, לא מהכתובת</td></tr><tr><td>פרסום עצה והמלצת מוצר</td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td><td>העצה נחתמת אוטומטית בשם איש המקצוע המחובר</td></tr></tbody>
+  </table></div>
+  <div class="note">
+    <p><b>אבטחה נוספת:</b> בכל כניסה נוצר session חדש, כדי למנוע Session Fixation. העוגייה מוגדרת <code dir="ltr">http-only</code>, כך ש-JavaScript לא יכול לקרוא אותה. סיסמאות של לקוחות ושל אנשי מקצוע נשמרות רק כ-BCrypt hash, וה-hash לא נשלח אף פעם ב-API. כל השאילתות עוברות דרך Spring Data JPA (Prepared Statements), כך שאין חשיפה ל-SQL Injection.</p>
+  </div>
+</div></section>
+
+<section id="scripts" class="band"><div class="wrap">
+  <h2>סקריפטים למבנה ה-DB עם Mock Data</h2>
+  <p class="lead">סקריפט אחד שיוצר את מסד הנתונים <code dir="ltr">beauty_app</code>, בונה את כל 6 הטבלאות וממלא אותן: 50 רשומות במאגר המורשים, 4 אנשי מקצוע עם קליניקה, 3 לקוחות, 6 קטגוריות, 9 עצות וכ-90 חלונות זמן לשבועיים הקרובים, חלקם כבר משוריינים. בסוף הסקריפט יש שאילתת בדיקה. הסקריפט נבדק על MySQL 8.0.</p>
+  <div class="steps">
+    <div class="step"><b>1. פותחים</b>ב-MySQL Workbench: <code>File ← Open SQL Script</code>, ובוחרים את <code dir="ltr">database/skincare_db.sql</code> מהפרויקט, או מעתיקים את הסקריפט מכאן.</div>
+    <div class="step"><b>2. מריצים</b>לוחצים על ⚡ (Execute). בסוף מוצגת טבלה עם מספר החלונות הפנויים והמשוריינים של כל איש מקצוע.</div>
+    <div class="step"><b>3. נכנסים לאפליקציה</b>הסיסמה של כולם היא <code dir="ltr">123456</code>. לקוחה: <code dir="ltr">shira@example.com</code>. איש מקצוע: <code dir="ltr">dana@example.com</code>.</div>
+  </div>
+  <p class="lead">חלונות הזמן מחושבים לפי יום ההרצה (<code dir="ltr">CURDATE()</code>), כך שתמיד יש תורים עתידיים. אפשר להריץ את הסקריפט שוב ושוב: הוא לא מוחק נתונים, ולא יוצר כפילויות.</p>
+  <div class="codehead"><span dir="ltr">skincare_db.sql · 346 שורות</span><button type="button" id="copy">העתקת הסקריפט</button></div>
+  <pre><code id="sql">-- =====================================================================
+--  skincare_db.sql: סקריפט מלא למסד הנתונים של &quot;העור שלי&quot; (MySQL 8)
+--
+--  מה הסקריפט עושה:
+--    1. יוצר את מסד הנתונים beauty_app (אם הוא לא קיים).
+--    2. בונה את 6 הטבלאות (בדיוק כמו src/main/resources/schema.sql).
+--    3. ממלא את מאגר אנשי המקצוע המורשים (כמו src/main/resources/data.sql).
+--    4. ממלא נתוני דמה (כמו database/demo_data.sql): קטגוריות, אנשי מקצוע,
+--       לקוחות, עצות, חלונות זמן פנויים לשבועיים הקרובים ותורים שנקבעו.
+--
+--  בטוח להריץ שוב ושוב: הסקריפט לא מוחק כלום, ולא יוצר כפילויות.
+--  להרצה ב-MySQL Workbench: File &gt; Open SQL Script &gt; Execute (⚡)
+--  או משורת הפקודה:  mysql -u root -p &lt; database/skincare_db.sql
+--
+--  כניסה לאפליקציה (הסיסמה של כולם: 123456)
+--    לקוחות:       shira@example.com, maya.k@example.com, liat@example.com
+--    אנשי מקצוע:   dana@example.com, michal@example.com, yael@example.com, hila@example.com
+-- =====================================================================
+
+CREATE DATABASE IF NOT EXISTS beauty_app DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE beauty_app;
+
+-- =====================================================================
+-- חלק 1: מבנה הטבלאות
+-- =====================================================================
+-- Schema matching the ERD: users, professionals, tip_categories, beauty_tips, appointments
+-- Spring Boot runs this file on startup; IF NOT EXISTS keeps existing data intact.
+-- appointments = time slots published by a professional:
+--   AVAILABLE (user_id IS NULL)  -&gt;  BOOKED (user_id = the client who booked it)
+
+CREATE TABLE IF NOT EXISTS users (
+    id            INT          NOT NULL AUTO_INCREMENT,
+    full_name     VARCHAR(100) NOT NULL,
+    email         VARCHAR(120) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    phone         VARCHAR(20)  NULL,
+    created_at    TIMESTAMP    NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_users_email UNIQUE (email)
+);
+
+CREATE TABLE IF NOT EXISTS professionals (
+    id            INT          NOT NULL AUTO_INCREMENT,
+    full_name     VARCHAR(100) NOT NULL,
+    specialty     VARCHAR(100) NOT NULL,
+    email           VARCHAR(120) NOT NULL,
+    password_hash   VARCHAR(255) NOT NULL,
+    clinic_location VARCHAR(150) NULL,
+    license_number  VARCHAR(30)  NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_professionals_email UNIQUE (email),
+    CONSTRAINT uq_professionals_license UNIQUE (license_number)
+);
+
+-- Registry of licensed professionals. A professional can register only if her license number
+-- and name appear here and the license is still valid (filled by data.sql).
+CREATE TABLE IF NOT EXISTS licensed_professionals (
+    id             INT          NOT NULL AUTO_INCREMENT,
+    license_number VARCHAR(30)  NOT NULL,
+    full_name      VARCHAR(100) NOT NULL,
+    specialty      VARCHAR(100) NOT NULL,
+    clinic_city    VARCHAR(100) NULL,
+    issued_by      VARCHAR(100) NOT NULL,
+    valid_until    DATE         NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_licensed_license UNIQUE (license_number)
+);
+
+CREATE TABLE IF NOT EXISTS tip_categories (
+    id          INT          NOT NULL AUTO_INCREMENT,
+    title       VARCHAR(100) NOT NULL,
+    description VARCHAR(255) NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_tip_categories_title UNIQUE (title)
+);
+
+CREATE TABLE IF NOT EXISTS beauty_tips (
+    id                  INT          NOT NULL AUTO_INCREMENT,
+    category_id         INT          NOT NULL,
+    professional_id     INT          NOT NULL,
+    tip_title           VARCHAR(150) NOT NULL,
+    content             TEXT         NOT NULL,
+    recommended_product VARCHAR(150) NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_beauty_tips_category     FOREIGN KEY (category_id)     REFERENCES tip_categories (id),
+    CONSTRAINT fk_beauty_tips_professional FOREIGN KEY (professional_id) REFERENCES professionals (id)
+);
+
+CREATE TABLE IF NOT EXISTS appointments (
+    id               INT          NOT NULL AUTO_INCREMENT,
+    professional_id  INT          NOT NULL,
+    appointment_time DATETIME     NOT NULL,
+    treatment_type   VARCHAR(100) NOT NULL,
+    status           ENUM(&#x27;AVAILABLE&#x27;, &#x27;BOOKED&#x27;) NOT NULL DEFAULT &#x27;AVAILABLE&#x27;,
+    user_id          INT          NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_appointments_professional FOREIGN KEY (professional_id) REFERENCES professionals (id),
+    CONSTRAINT fk_appointments_user         FOREIGN KEY (user_id)         REFERENCES users (id)
+);
+
+-- =====================================================================
+-- חלק 2: מאגר אנשי המקצוע המורשים
+-- =====================================================================
+-- Registry of LICENSED professionals (fictional demo data).
+-- When a professional registers, the app checks the license number and the name against this table.
+-- (In the future this check can be replaced by a search in an official registry / Google.)
+-- Runs on every startup; INSERT IGNORE skips rows that already exist (license_number is UNIQUE).
+
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2019-10452&#x27;, &#x27;דנה לוי&#x27;, &#x27;קוסמטיקאית מוסמכת – עור שומני ואקנה&#x27;, &#x27;תל אביב&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-12-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2012-33871&#x27;, &#x27;ד&quot;ר מיכל כהן&#x27;, &#x27;רופאת עור – עור רגיש ויבש&#x27;, &#x27;ירושלים&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2030-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2017-20311&#x27;, &#x27;יעל אברהם&#x27;, &#x27;קוסמטיקאית פרא-רפואית – טיפולי פנים&#x27;, &#x27;חיפה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2027-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2020-11873&#x27;, &#x27;נועה פרידמן&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;רמת גן&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-03-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2015-35102&#x27;, &#x27;ד&quot;ר רונית שפירא&#x27;, &#x27;רופאת עור – אקנה ופיגמנטציה&#x27;, &#x27;פתח תקווה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2031-01-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2018-21456&#x27;, &#x27;הילה מזרחי&#x27;, &#x27;קוסמטיקאית פרא-רפואית – עור רגיש ורוזציאה&#x27;, &#x27;באר שבע&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-05-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2021-12690&#x27;, &#x27;מאיה גולן&#x27;, &#x27;קוסמטיקאית – טיפוח עור לנערות&#x27;, &#x27;ראשון לציון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-11-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2016-09877&#x27;, &#x27;שני ביטון&#x27;, &#x27;קוסמטיקאית – פילינג וניקוי עמוק&#x27;, &#x27;נתניה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2027-07-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2010-05521&#x27;, &#x27;אורית דהן&#x27;, &#x27;קוסמטיקאית – טיפולי פנים&#x27;, &#x27;חולון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2023-12-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2008-29004&#x27;, &#x27;ד&quot;ר אבי כץ&#x27;, &#x27;רופא עור – כללי&#x27;, &#x27;הרצליה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2024-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2009-36911&#x27;, &#x27;תמר שלום&#x27;, &#x27;קוסמטיקאית – עור שומני ואקנה&#x27;, &#x27;ירושלים&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2015-12972&#x27;, &#x27;ד&quot;ר דנית מזרחי&#x27;, &#x27;רופאת עור – ילדים ונוער&#x27;, &#x27;באר שבע&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2030-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2020-17244&#x27;, &#x27;טל לוי&#x27;, &#x27;קוסמטיקאית מוסמכת – טיפולי פנים&#x27;, &#x27;בת ים&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2031-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2017-28358&#x27;, &#x27;ד&quot;ר רחל קדוש&#x27;, &#x27;רופאת עור – אקנה&#x27;, &#x27;ראשון לציון&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2027-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2009-16748&#x27;, &#x27;ליאת קדוש&#x27;, &#x27;קוסמטיקאית – טיפוח לנערות&#x27;, &#x27;הרצליה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2017-36030&#x27;, &#x27;רוני גבאי&#x27;, &#x27;קוסמטיקאית – עור יבש&#x27;, &#x27;נצרת&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2018-24707&#x27;, &#x27;יערה גרינברג&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;מודיעין&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2031-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2012-23818&#x27;, &#x27;ליה חדד&#x27;, &#x27;קוסמטיקאית מוסמכת – טיפולי פנים&#x27;, &#x27;רמת גן&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2022-37524&#x27;, &#x27;מיכל אוחיון&#x27;, &#x27;קוסמטיקאית – עור שומני ואקנה&#x27;, &#x27;ירושלים&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2022-33482&#x27;, &#x27;סיון ברק&#x27;, &#x27;קוסמטיקאית פרא-רפואית – טיפולי פילינג&#x27;, &#x27;הרצליה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2023-17150&#x27;, &#x27;מיכל פרץ&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;אשקלון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2013-23161&#x27;, &#x27;יערה מזרחי&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;קריית שמונה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2020-14945&#x27;, &#x27;לירון רוזן&#x27;, &#x27;קוסמטיקאית – עור שומני ואקנה&#x27;, &#x27;עפולה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2013-18609&#x27;, &#x27;ד&quot;ר יערה אשכנזי&#x27;, &#x27;רופאת עור – עור רגיש ורוזציאה&#x27;, &#x27;רעננה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2027-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2012-38154&#x27;, &#x27;טל חדד&#x27;, &#x27;קוסמטיקאית מוסמכת – טיפולי פנים&#x27;, &#x27;אשקלון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2030-12-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2020-16245&#x27;, &#x27;יערה ברק&#x27;, &#x27;קוסמטיקאית – עור שומני ואקנה&#x27;, &#x27;ראשון לציון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2008-14956&#x27;, &#x27;אלה פרץ&#x27;, &#x27;קוסמטיקאית – עור שומני ואקנה&#x27;, &#x27;נתניה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2016-29735&#x27;, &#x27;תמר ברק&#x27;, &#x27;קוסמטיקאית – עור רגיש&#x27;, &#x27;כפר סבא&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2030-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2023-12814&#x27;, &#x27;רוני אוחיון&#x27;, &#x27;קוסמטיקאית – עור יבש&#x27;, &#x27;כפר סבא&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2027-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2008-27309&#x27;, &#x27;שירן סויסה&#x27;, &#x27;קוסמטיקאית – עור רגיש&#x27;, &#x27;אילת&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2016-22016&#x27;, &#x27;אפרת וקנין&#x27;, &#x27;קוסמטיקאית – עור יבש&#x27;, &#x27;אילת&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2029-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2014-36413&#x27;, &#x27;ד&quot;ר איילת זילברמן&#x27;, &#x27;רופאת עור – אקנה&#x27;, &#x27;מודיעין&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2030-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2008-25474&#x27;, &#x27;נגה כהן&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;הוד השרון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2015-17433&#x27;, &#x27;לירון מזרחי&#x27;, &#x27;קוסמטיקאית – טיפוח לנערות&#x27;, &#x27;כפר סבא&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2008-39792&#x27;, &#x27;חן אלון&#x27;, &#x27;קוסמטיקאית – עור רגיש&#x27;, &#x27;אשקלון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2023-24218&#x27;, &#x27;ליה אברהם&#x27;, &#x27;קוסמטיקאית – עור רגיש&#x27;, &#x27;אשקלון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2027-12-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2013-14162&#x27;, &#x27;ליאת נחום&#x27;, &#x27;קוסמטיקאית מוסמכת – טיפולי פנים&#x27;, &#x27;טבריה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2019-27978&#x27;, &#x27;יערה רוזן&#x27;, &#x27;קוסמטיקאית – עור יבש&#x27;, &#x27;מודיעין&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2027-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2014-10917&#x27;, &#x27;תמר יוסף&#x27;, &#x27;קוסמטיקאית – טיפולי אנטי-אייג&#x27;&#x27;ינג&#x27;, &#x27;נצרת&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2028-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2012-39819&#x27;, &#x27;סהר יוסף&#x27;, &#x27;קוסמטיקאית – עור רגיש&#x27;, &#x27;רעננה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2030-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2022-35444&#x27;, &#x27;ד&quot;ר אנה כהן&#x27;, &#x27;רופאת עור – אקנה&#x27;, &#x27;אשדוד&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2031-03-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2011-28234&#x27;, &#x27;ד&quot;ר מיכל נחום&#x27;, &#x27;רופאת עור – כללי&#x27;, &#x27;רעננה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2029-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2009-35305&#x27;, &#x27;ד&quot;ר עדי אזולאי&#x27;, &#x27;רופאת עור – כללי&#x27;, &#x27;חיפה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2031-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2014-19082&#x27;, &#x27;מיכל סויסה&#x27;, &#x27;קוסמטיקאית – טיפוח לנערות&#x27;, &#x27;קריית שמונה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2031-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;PMC-2016-39253&#x27;, &#x27;חן שטרן&#x27;, &#x27;קוסמטיקאית פרא-רפואית – צלקות ופיגמנטציה&#x27;, &#x27;ראשון לציון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2030-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2015-12396&#x27;, &#x27;קרן מזרחי&#x27;, &#x27;קוסמטיקאית פרא-רפואית – צלקות ופיגמנטציה&#x27;, &#x27;פתח תקווה&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2032-09-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2019-18293&#x27;, &#x27;הדס רוזן&#x27;, &#x27;קוסמטיקאית – עור יבש&#x27;, &#x27;אשקלון&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2030-06-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;COS-2015-33144&#x27;, &#x27;שירן רוזן&#x27;, &#x27;קוסמטיקאית פרא-רפואית – טיפולי פילינג&#x27;, &#x27;בת ים&#x27;, &#x27;רשות ההסמכה לקוסמטיקה&#x27;, DATE &#x27;2031-12-30&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2019-10638&#x27;, &#x27;ד&quot;ר קרן מזרחי&#x27;, &#x27;רופאת עור – עור רגיש ורוזציאה&#x27;, &#x27;קריית שמונה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2031-12-31&#x27;);
+INSERT IGNORE INTO licensed_professionals (license_number, full_name, specialty, clinic_city, issued_by, valid_until) VALUES (&#x27;MD-2017-26785&#x27;, &#x27;ד&quot;ר קרן סויסה&#x27;, &#x27;רופאת עור – כללי&#x27;, &#x27;חיפה&#x27;, &#x27;משרד הבריאות&#x27;, DATE &#x27;2027-06-30&#x27;);
+
+-- =====================================================================
+-- חלק 3: נתוני דמה (MOCK DATA)
+-- =====================================================================
+-- =====================================================================
+-- DEMO DATA – run in MySQL Workbench (after migration_2_clinic_and_license.sql).
+-- Fills: categories, professionals (with clinic + license), clients, tips,
+--        free slots for the next 2 weeks (Sun–Thu) and a few booked appointments.
+-- Safe to run more than once: existing rows are skipped (INSERT IGNORE / NOT EXISTS).
+-- Dates are relative to TODAY, so the slots are always in the future.
+--
+-- Demo logins (password for everyone: 123456)
+--   clients:       shira@example.com, maya.k@example.com, liat@example.com
+--   professionals: dana@example.com, michal@example.com, yael@example.com, hila@example.com
+-- =====================================================================
+
+
+-- BCrypt hash of the password 123456
+SET @pw = &#x27;$2a$10$OWLfCgdDVVHwS2feZeaIiudZfKmVm21EMYW1n9JNkIdy0W7uCL222&#x27;;
+
+-- ---------- 1. categories (skin types / topics) ----------
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;עור שומני&#x27;, &#x27;ברק לאורך היום, נקבוביות בולטות ונטייה לפצעונים&#x27;);
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;עור יבש&#x27;, &#x27;תחושת מתיחות, קילוף ומראה עמום&#x27;);
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;עור מעורב&#x27;, &#x27;אזור T שומני ולחיים רגילות או יבשות&#x27;);
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;עור רגיל&#x27;, &#x27;עור מאוזן, ללא שומניות או יובש בולטים&#x27;);
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;עור רגיש&#x27;, &#x27;נוטה לאדמומיות, צריבה וגירוי ממוצרים&#x27;);
+INSERT IGNORE INTO tip_categories (title, description) VALUES (&#x27;טיפוח שפתיים&#x27;, &#x27;שפתיים יבשות וסדוקות&#x27;);
+
+-- ---------- 2. professionals (licensed – they appear in licensed_professionals) ----------
+INSERT IGNORE INTO professionals (full_name, specialty, email, password_hash, clinic_location, license_number)
+    VALUES (&#x27;דנה לוי&#x27;, &#x27;קוסמטיקאית מוסמכת – עור שומני ואקנה&#x27;, &#x27;dana@example.com&#x27;, @pw, &#x27;תל אביב, דיזנגוף 120&#x27;, &#x27;COS-2019-10452&#x27;);
+INSERT IGNORE INTO professionals (full_name, specialty, email, password_hash, clinic_location, license_number)
+    VALUES (&#x27;ד&quot;ר מיכל כהן&#x27;, &#x27;רופאת עור – עור רגיש ויבש&#x27;, &#x27;michal@example.com&#x27;, @pw, &#x27;ירושלים, יפו 97&#x27;, &#x27;MD-2012-33871&#x27;);
+INSERT IGNORE INTO professionals (full_name, specialty, email, password_hash, clinic_location, license_number)
+    VALUES (&#x27;יעל אברהם&#x27;, &#x27;קוסמטיקאית פרא-רפואית – טיפולי פנים&#x27;, &#x27;yael@example.com&#x27;, @pw, &#x27;חיפה, שדרות מוריה 45&#x27;, &#x27;PMC-2017-20311&#x27;);
+INSERT IGNORE INTO professionals (full_name, specialty, email, password_hash, clinic_location, license_number)
+    VALUES (&#x27;הילה מזרחי&#x27;, &#x27;קוסמטיקאית פרא-רפואית – עור רגיש ורוזציאה&#x27;, &#x27;hila@example.com&#x27;, @pw, &#x27;באר שבע, רגר 30&#x27;, &#x27;PMC-2018-21456&#x27;);
+-- professionals that already existed: add the clinic + license if missing
+UPDATE professionals SET clinic_location = &#x27;תל אביב, דיזנגוף 120&#x27; WHERE email = &#x27;dana@example.com&#x27; AND clinic_location IS NULL;
+UPDATE professionals SET license_number = &#x27;COS-2019-10452&#x27; WHERE email = &#x27;dana@example.com&#x27; AND license_number IS NULL;
+UPDATE professionals SET clinic_location = &#x27;ירושלים, יפו 97&#x27; WHERE email = &#x27;michal@example.com&#x27; AND clinic_location IS NULL;
+UPDATE professionals SET license_number = &#x27;MD-2012-33871&#x27; WHERE email = &#x27;michal@example.com&#x27; AND license_number IS NULL;
+UPDATE professionals SET clinic_location = &#x27;חיפה, שדרות מוריה 45&#x27; WHERE email = &#x27;yael@example.com&#x27; AND clinic_location IS NULL;
+UPDATE professionals SET license_number = &#x27;PMC-2017-20311&#x27; WHERE email = &#x27;yael@example.com&#x27; AND license_number IS NULL;
+UPDATE professionals SET clinic_location = &#x27;באר שבע, רגר 30&#x27; WHERE email = &#x27;hila@example.com&#x27; AND clinic_location IS NULL;
+UPDATE professionals SET license_number = &#x27;PMC-2018-21456&#x27; WHERE email = &#x27;hila@example.com&#x27; AND license_number IS NULL;
+
+-- ---------- 3. clients ----------
+INSERT IGNORE INTO users (full_name, email, password_hash, phone) VALUES (&#x27;שירה ישראלי&#x27;, &#x27;shira@example.com&#x27;, @pw, &#x27;050-1234567&#x27;);
+INSERT IGNORE INTO users (full_name, email, password_hash, phone) VALUES (&#x27;מאיה כהן&#x27;, &#x27;maya.k@example.com&#x27;, @pw, &#x27;052-7654321&#x27;);
+INSERT IGNORE INTO users (full_name, email, password_hash, phone) VALUES (&#x27;ליאת אזולאי&#x27;, &#x27;liat@example.com&#x27;, @pw, &#x27;054-1112233&#x27;);
+
+-- ---------- 4. beauty tips (each one signed by a professional) ----------
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;ניקוי בוקר וערב&#x27;, &#x27;שטפי את הפנים פעמיים ביום בג&#x27;&#x27;ל ניקוי ייעודי. הימנעי משפשוף חזק – הוא מגרה את בלוטות השומן.&#x27;, &#x27;ג&#x27;&#x27;ל ניקוי עם חומצה סליצילית 0.5%&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור שומני&#x27; AND p.email = &#x27;dana@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;ניקוי בוקר וערב&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;סרום מאזן&#x27;, &#x27;2–3 טיפות אחרי הניקוי. תוצאות בברק נראות תוך כ-4 שבועות.&#x27;, &#x27;סרום ניאצינאמיד 10%&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור שומני&#x27; AND p.email = &#x27;dana@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;סרום מאזן&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;הגנה מהשמש&#x27;, &#x27;SPF 30 לפחות בכל בוקר, גם בימים מעוננים. מרקם מט מתאים במיוחד.&#x27;, &#x27;קרם הגנה SPF50 מט&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור שומני&#x27; AND p.email = &#x27;yael@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;הגנה מהשמש&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;ניקוי עדין&#x27;, &#x27;ניקוי ללא סבון, במים פושרים ולא חמים. מספיק לנקות פעם אחת בערב.&#x27;, &#x27;חלב ניקוי קרמי&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור יבש&#x27; AND p.email = &#x27;michal@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;ניקוי עדין&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;לחות עמוקה&#x27;, &#x27;סרום חומצה היאלורונית על עור לח מעט, ומיד אחריו קרם שינעל את הלחות.&#x27;, &#x27;סרום חומצה היאלורונית&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור יבש&#x27; AND p.email = &#x27;michal@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;לחות עמוקה&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;טיפול לפי אזורים&#x27;, &#x27;סרום מאזן לאזור ה-T ולחות עשירה יותר ללחיים.&#x27;, &#x27;סרום ניאצינאמיד לאזור ה-T&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור מעורב&#x27; AND p.email = &#x27;yael@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;טיפול לפי אזורים&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;שגרה בסיסית&#x27;, &#x27;ניקוי, לחות והגנה – עקביות חשובה יותר מכמות המוצרים.&#x27;, &#x27;קרם לחות בסיסי&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור רגיל&#x27; AND p.email = &#x27;yael@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;שגרה בסיסית&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;פחות זה יותר&#x27;, &#x27;התחילי עם 3 מוצרים בלבד: ניקוי, לחות והגנה, וכולם ללא בישום.&#x27;, &#x27;קרם לחות ללא בישום&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור רגיש&#x27; AND p.email = &#x27;hila@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;פחות זה יותר&#x27; AND b.professional_id = p.id);
+INSERT INTO beauty_tips (category_id, professional_id, tip_title, content, recommended_product)
+SELECT c.id, p.id, &#x27;הגנה מינרלית&#x27;, &#x27;קרם הגנה עם zinc oxide או titanium dioxide פחות מגרה עור רגיש.&#x27;, &#x27;קרם הגנה מינרלי SPF50&#x27;
+FROM tip_categories c, professionals p
+WHERE c.title = &#x27;עור רגיש&#x27; AND p.email = &#x27;michal@example.com&#x27;
+  AND NOT EXISTS (SELECT 1 FROM beauty_tips b WHERE b.tip_title = &#x27;הגנה מינרלית&#x27; AND b.professional_id = p.id);
+
+-- ---------- 5. free slots: next 14 days, Sunday–Thursday only ----------
+-- DAYOFWEEK: 1 = Sunday ... 6 = Friday, 7 = Saturday
+-- h.m = minutes from midnight (600 = 10:00, 870 = 14:30)
+INSERT INTO appointments (professional_id, appointment_time, treatment_type, status, user_id)
+SELECT p.id, TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())), &#x27;טיפול פנים לעור שומני&#x27;, &#x27;AVAILABLE&#x27;, NULL
+FROM professionals p
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) d
+CROSS JOIN (SELECT 600 AS m UNION ALL SELECT 780 UNION ALL SELECT 960) h
+WHERE p.email = &#x27;dana@example.com&#x27;
+  AND DAYOFWEEK(TIMESTAMPADD(DAY, d.n, CURDATE())) NOT IN (6, 7)
+  AND NOT EXISTS (SELECT 1 FROM appointments a
+                  WHERE a.professional_id = p.id
+                    AND a.appointment_time = TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())));
+INSERT INTO appointments (professional_id, appointment_time, treatment_type, status, user_id)
+SELECT p.id, TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())), &#x27;ייעוץ לעור רגיש&#x27;, &#x27;AVAILABLE&#x27;, NULL
+FROM professionals p
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) d
+CROSS JOIN (SELECT 540 AS m UNION ALL SELECT 720) h
+WHERE p.email = &#x27;michal@example.com&#x27;
+  AND DAYOFWEEK(TIMESTAMPADD(DAY, d.n, CURDATE())) NOT IN (6, 7)
+  AND NOT EXISTS (SELECT 1 FROM appointments a
+                  WHERE a.professional_id = p.id
+                    AND a.appointment_time = TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())));
+INSERT INTO appointments (professional_id, appointment_time, treatment_type, status, user_id)
+SELECT p.id, TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())), &#x27;טיפול פנים מותאם&#x27;, &#x27;AVAILABLE&#x27;, NULL
+FROM professionals p
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) d
+CROSS JOIN (SELECT 660 AS m UNION ALL SELECT 900) h
+WHERE p.email = &#x27;yael@example.com&#x27;
+  AND DAYOFWEEK(TIMESTAMPADD(DAY, d.n, CURDATE())) NOT IN (6, 7)
+  AND NOT EXISTS (SELECT 1 FROM appointments a
+                  WHERE a.professional_id = p.id
+                    AND a.appointment_time = TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())));
+INSERT INTO appointments (professional_id, appointment_time, treatment_type, status, user_id)
+SELECT p.id, TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())), &#x27;טיפול מרגיע לרוזציאה&#x27;, &#x27;AVAILABLE&#x27;, NULL
+FROM professionals p
+CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) d
+CROSS JOIN (SELECT 630 AS m UNION ALL SELECT 870) h
+WHERE p.email = &#x27;hila@example.com&#x27;
+  AND DAYOFWEEK(TIMESTAMPADD(DAY, d.n, CURDATE())) NOT IN (6, 7)
+  AND NOT EXISTS (SELECT 1 FROM appointments a
+                  WHERE a.professional_id = p.id
+                    AND a.appointment_time = TIMESTAMPADD(MINUTE, h.m, TIMESTAMPADD(DAY, d.n, CURDATE())));
+
+-- ---------- 6. a few booked appointments (so &quot;my appointments&quot; and the calendars are not empty) ----------
+SET @shira = (SELECT id FROM users WHERE email = &#x27;shira@example.com&#x27;);
+SET @maya = (SELECT id FROM users WHERE email = &#x27;maya.k@example.com&#x27;);
+SET @liat = (SELECT id FROM users WHERE email = &#x27;liat@example.com&#x27;);
+SET @dana = (SELECT id FROM professionals WHERE email = &#x27;dana@example.com&#x27;);
+SET @michal = (SELECT id FROM professionals WHERE email = &#x27;michal@example.com&#x27;);
+SET @yael = (SELECT id FROM professionals WHERE email = &#x27;yael@example.com&#x27;);
+SET @hila = (SELECT id FROM professionals WHERE email = &#x27;hila@example.com&#x27;);
+
+-- each block books the earliest free future slot of that professional for that client,
+-- only if she does not already have a future appointment with that professional (safe to run again)
+SET @has = (SELECT COUNT(*) FROM appointments WHERE user_id = @shira AND professional_id = @dana AND appointment_time &gt; NOW());
+UPDATE appointments SET status = &#x27;BOOKED&#x27;, user_id = @shira
+WHERE professional_id = @dana AND status = &#x27;AVAILABLE&#x27; AND appointment_time &gt; NOW() AND @has = 0
+ORDER BY appointment_time LIMIT 1;
+
+SET @has = (SELECT COUNT(*) FROM appointments WHERE user_id = @shira AND professional_id = @michal AND appointment_time &gt; NOW());
+UPDATE appointments SET status = &#x27;BOOKED&#x27;, user_id = @shira
+WHERE professional_id = @michal AND status = &#x27;AVAILABLE&#x27; AND appointment_time &gt; NOW() AND @has = 0
+ORDER BY appointment_time LIMIT 1;
+
+SET @has = (SELECT COUNT(*) FROM appointments WHERE user_id = @maya AND professional_id = @dana AND appointment_time &gt; NOW());
+UPDATE appointments SET status = &#x27;BOOKED&#x27;, user_id = @maya
+WHERE professional_id = @dana AND status = &#x27;AVAILABLE&#x27; AND appointment_time &gt; NOW() AND @has = 0
+ORDER BY appointment_time LIMIT 1;
+
+SET @has = (SELECT COUNT(*) FROM appointments WHERE user_id = @liat AND professional_id = @hila AND appointment_time &gt; NOW());
+UPDATE appointments SET status = &#x27;BOOKED&#x27;, user_id = @liat
+WHERE professional_id = @hila AND status = &#x27;AVAILABLE&#x27; AND appointment_time &gt; NOW() AND @has = 0
+ORDER BY appointment_time LIMIT 1;
+
+-- a past appointment of Shira, one week ago on a weekday (shows as &quot;עבר&quot; and cannot be cancelled)
+SET @past = TIMESTAMPADD(MINUTE, 660, TIMESTAMPADD(DAY,
+            -7 - (CASE DAYOFWEEK(CURDATE()) WHEN 6 THEN 1 WHEN 7 THEN 2 ELSE 0 END), CURDATE()));
+SET @has = (SELECT COUNT(*) FROM appointments WHERE professional_id = @yael AND appointment_time = @past);
+INSERT INTO appointments (professional_id, appointment_time, treatment_type, status, user_id)
+SELECT @yael, @past, &#x27;טיפול פנים מותאם&#x27;, &#x27;BOOKED&#x27;, @shira FROM DUAL WHERE @has = 0;
+
+-- ---------- 7. check ----------
+SELECT p.full_name, p.clinic_location,
+       SUM(a.status = &#x27;AVAILABLE&#x27; AND a.appointment_time &gt; NOW()) AS free_future_slots,
+       SUM(a.status = &#x27;BOOKED&#x27;) AS booked
+FROM professionals p
+LEFT JOIN appointments a ON a.professional_id = p.id
+GROUP BY p.id, p.full_name, p.clinic_location;
+</code></pre>
+</div></section>
+
+<section id="traceability" class="band"><div class="wrap">
+  <h2>טבלת עקיבות (Traceability)</h2>
+  <p class="lead">כל דרישה מקושרת לנקודת הקצה, לקוד שמממש אותה, לטבלה במסד הנתונים ולבדיקה שמוודאת אותה. המזהים (UR = דרישת משתמש, SR = דרישת מערכת) הם אלה שמופיעים בשמות הבדיקות. כל הבדיקות נמצאות ב-<code dir="ltr">ApiIntegrationTest</code>, ומורצות עם <code dir="ltr">mvnw test</code>. כל 15 הבדיקות עוברות.</p>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>מזהה</th><th>דרישה</th><th>סוג</th><th>נקודת קצה</th><th>מימוש בקוד</th><th>טבלה / עמודה</th><th>בדיקה</th></tr></thead>
+    <tbody><tr><td class="rid">UR1</td><td>הרשמה וכניסה של לקוחה</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">POST /api/users/register<br>POST /api/users/login</code></td><td><code dir="ltr">UserService.register / login</code></td><td><code dir="ltr">users</code></td><td><code dir="ltr">ur1_registerAndLogin_passwordStoredAsBcryptAndNeverReturned</code></td></tr><tr><td class="rid">UR1</td><td>קלט לא תקין נדחה עם הודעה בעברית</td><td><span class="kind k-n">אילוץ (שימושיות)</span></td><td><code dir="ltr">POST /api/users/register</code></td><td><code dir="ltr">Dtos.RegisterRequest, GlobalExceptionHandler</code></td><td><code dir="ltr">users</code></td><td><code dir="ltr">ur1_registrationValidation</code></td></tr><tr><td class="rid">SR2.1–2.2</td><td>עצות לפי סוג עור, עם מוצר מומלץ ושם איש המקצוע שהמליץ</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">GET /api/categories/{id}/guide</code></td><td><code dir="ltr">TipService.guide</code></td><td><code dir="ltr">beauty_tips, tip_categories, professionals</code></td><td><code dir="ltr">sr21_sr22_categoryGuideShowsTipsWithProductAndSigningProfessional</code></td></tr><tr><td class="rid">SR2.3</td><td>קטגוריה בלי עצות מציגה הודעה ברורה</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">GET /api/categories/{id}/guide</code></td><td><code dir="ltr">TipService.NO_TIPS_MESSAGE</code></td><td><code dir="ltr">tip_categories</code></td><td><code dir="ltr">sr23_categoryWithoutTipsShowsClearMessage</code></td></tr><tr><td class="rid">SR3.1</td><td>רשימת תורים פנויים ועתידיים בלבד, עם סוג טיפול ואיש מקצוע</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">GET /api/appointments/available</code></td><td><code dir="ltr">AppointmentService.available</code></td><td><code dir="ltr">appointments (status = AVAILABLE)</code></td><td><code dir="ltr">sr31_listShowsOnlyFutureAvailableSlotsWithTreatmentAndProfessional</code></td></tr><tr><td class="rid">UR3</td><td>סינון תורים לפי איש מקצוע וסוג טיפול</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">GET /api/appointments/available?…<br>GET /api/appointments/treatment-types</code></td><td><code dir="ltr">AppointmentService.available / availableTreatmentTypes</code></td><td><code dir="ltr">appointments</code></td><td><code dir="ltr">ur3_filterByProfessionalAndTreatmentType</code></td></tr><tr><td class="rid">SR3.2–3.3</td><td>שריון מיידי, בלי הזמנה כפולה, והתור מופיע ב&quot;התורים שלי&quot;</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">POST /api/appointments/{id}/book<br>GET /api/users/{id}/appointments</code></td><td><code dir="ltr">AppointmentService.book (PESSIMISTIC_WRITE)</code></td><td><code dir="ltr">appointments (status = BOOKED, user_id)</code></td><td><code dir="ltr">sr32_sr33_bookingMarksSlotTakenPreventsDoubleBookingAndShowsInMyAppointments</code></td></tr><tr><td class="rid">UR4</td><td>ביטול תור עתידי, והתור חוזר להיות פנוי</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">PATCH /api/appointments/{id}/cancel</code></td><td><code dir="ltr">AppointmentService.cancel</code></td><td><code dir="ltr">appointments</code></td><td><code dir="ltr">ur4_clientCancelsFutureAppointmentAndSlotBecomesFreeAgain</code></td></tr><tr><td class="rid">UR4</td><td>אי אפשר לבטל תור שעבר</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">PATCH /api/appointments/{id}/cancel</code></td><td><code dir="ltr">AppointmentService.cancel</code></td><td><code dir="ltr">appointments.appointment_time</code></td><td><code dir="ltr">ur4_pastAppointmentCannotBeCancelled</code></td></tr><tr><td class="rid">UR5</td><td>אזור איש המקצוע דורש התחברות כאיש מקצוע</td><td><span class="kind k-n">אילוץ (אבטחה)</span></td><td><code dir="ltr">/api/professionals/me/**</code></td><td><code dir="ltr">SessionUser.requireProfessional</code></td><td><code dir="ltr">–</code></td><td><code dir="ltr">ur5_professionalAreaRequiresProfessionalLogin</code></td></tr><tr><td class="rid">UR5</td><td>איש מקצוע מוסיף חלון זמן, מפרסם עצה ורואה את התורים שלו</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">POST /api/professionals/me/slots<br>POST /api/professionals/me/tips<br>GET /api/professionals/me/appointments</code></td><td><code dir="ltr">AppointmentService.addSlot, TipService.addTip</code></td><td><code dir="ltr">appointments, beauty_tips</code></td><td><code dir="ltr">ur5_professionalAddsFreeSlotPublishesTipAndSeesHerBookings</code></td></tr><tr><td class="rid">LIC-1</td><td>איש מקצוע מורשה נרשם עם מיקום קליניקה ומחובר מיד</td><td><span class="kind k-f">פונקציונלית</span></td><td><code dir="ltr">POST /api/professionals/register</code></td><td><code dir="ltr">ProfessionalService.register</code></td><td><code dir="ltr">professionals, licensed_professionals</code></td><td><code dir="ltr">licensedProfessionalCanRegisterWithClinicAndIsLoggedIn</code></td></tr><tr><td class="rid">LIC-2</td><td>הרשמה נדחית אם איש המקצוע לא במאגר או שהרישיון פג</td><td><span class="kind k-n">אילוץ (אמינות)</span></td><td><code dir="ltr">POST /api/professionals/register</code></td><td><code dir="ltr">RegistryLicenseVerifier.verify</code></td><td><code dir="ltr">licensed_professionals</code></td><td><code dir="ltr">registrationIsRejectedWhenTheProfessionalIsNotLicensed</code></td></tr><tr><td class="rid">SEC-1</td><td>לקוחה רואה, משריינת ומבטלת רק את התורים של עצמה</td><td><span class="kind k-n">אילוץ (אבטחה)</span></td><td><code dir="ltr">/api/users/{id}/**<br>/api/appointments/{id}/cancel</code></td><td><code dir="ltr">SessionUser.requireSelf, AppointmentService.cancel</code></td><td><code dir="ltr">appointments.user_id</code></td><td><code dir="ltr">onlyTheLoggedInClientCanBookViewAndCancelHerOwnAppointments</code></td></tr><tr><td class="rid">DB-1</td><td>מבנה מסד הנתונים תואם לתרשים ה-ERD</td><td><span class="kind k-n">אילוץ (תכנון)</span></td><td><code dir="ltr">–</code></td><td><code dir="ltr">schema.sql</code></td><td><code dir="ltr">כל הטבלאות</code></td><td><code dir="ltr">schemaMatchesErd</code></td></tr></tbody>
+  </table></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">פרויקט מכללה: מערכת "העור שלי". Spring Boot 3.5 · MySQL 8 · Java 21. קוד המקור: <a href="https://github.com/SpidyNoga11/BeautyTipsUpgrade" style="color:inherit">github.com/SpidyNoga11/BeautyTipsUpgrade</a>. השמות, הרישיונות, הטלפונים והאימיילים בסקריפט הם נתוני דמה.</div></footer>
+</div>
+
+<script>
+{
+  const b = document.getElementById('copy');
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('sql').textContent);
+      b.textContent = 'הועתק ✓';
+    } catch (e) {
+      const r = document.createRange();
+      r.selectNodeContents(document.getElementById('sql'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'סומן, להעתקה Ctrl+C';
+    }
+    setTimeout(() => { b.textContent = 'העתקת הסקריפט'; }, 2500);
+  });
+}
+</script>

@@ -7,6 +7,10 @@
 
 אנשי מקצוע **נרשמים** (רק בעלי רישיון בתוקף שמופיעים במאגר המורשים) עם **מיקום הקליניקה**, ומתחברים ל**אזור איש המקצוע**, ושם הם מוסיפים חלונות זמן פנויים ליומן, מפרסמים עצות והמלצות מוצרים תחת שמם, ורואים את התורים שנקבעו להם.
 
+## 📄 תיעוד הפרויקט
+**[דף התיעוד המלא](https://claude.ai/artifact/TzbLMcfHdWRMYTrmMETu9Y)**: תרשים ישויות (ERD), רשימת נקודות קצה, טבלת הרשאות, סקריפט מסד נתונים עם Mock Data וטבלת עקיבות.
+אותו דף נמצא גם בריפו, בקובץ [`docs/index.html`](docs/index.html). מורידים אותו ופותחים בדפדפן.
+
 ## טכנולוגיות
 Java 21 · Spring Boot 3.5 · Spring Data JPA · **MySQL 8** · BCrypt לסיסמאות · Bean Validation · HTML/JS (ממשק בעברית)
 
@@ -30,31 +34,39 @@ Java 21 · Spring Boot 3.5 · Spring Data JPA · **MySQL 8** · BCrypt לסיס�
   2. `database/migration_2_clinic_and_license.sql`: מיקום קליניקה ומספר רישיון.
 - **נתוני דוגמה להדגמת התורים:** `database/demo_data.sql`. הסקריפט מכניס אנשי מקצוע עם קליניקה, לקוחות, עצות, חלונות פנויים לשבועיים הקרובים (א'–ה') וכמה תורים שנקבעו. אפשר להריץ אותו שוב, והוא לא יוצר כפילויות.
 - **מאגר המורשים:** הטבלה `licensed_professionals` נוצרת ומתמלאת אוטומטית בכל הפעלה (`schema.sql` + `data.sql`, עם `INSERT IGNORE`).
-- `database/skincare_db.sql` הוא סקריפט מלא ל-MySQL Workbench: יצירת מסד הנתונים, הטבלאות ונתוני הדוגמה.
+- **`database/skincare_db.sql` הוא סקריפט מלא אחד ל-MySQL Workbench.** הוא יוצר את מסד הנתונים `beauty_app`, בונה את כל הטבלאות וממלא את מאגר המורשים ואת נתוני הדוגמה. אפשר להריץ אותו שוב ושוב: הוא לא מוחק נתונים ולא יוצר כפילויות.
 - **סיסמאות:** של לקוחות ושל אנשי מקצוע נשמרות רק כ-hash של BCrypt, וה-hash לא נשלח אף פעם ב-API.
 
 ## הרצה
+לא צריך להתקין Maven, כי הפרויקט כולל את Maven Wrapper. צריך רק Java 21.
+הפקודות כתובות ל-Windows (PowerShell). ב-Mac/Linux כותבים `./mvnw` במקום `.\mvnw.cmd`.
 
-### 1. עם MySQL (ברירת המחדל)
+### 1. בלי MySQL (הכי מהיר לבדיקה)
+מסד נתונים זמני בזיכרון, עם נתוני דוגמה שנטענים אוטומטית:
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+### 2. עם MySQL
 1. צריך שרת MySQL פעיל על `localhost:3306`.
-2. מגדירים שם משתמש וסיסמה של MySQL, במשתני סביבה או ישירות ב-`src/main/resources/application.properties`:
-```bash
-export DB_USERNAME=root
-export DB_PASSWORD=הסיסמה_שלך
-mvn spring-boot:run
+2. מומלץ: מריצים ב-MySQL Workbench את `database/skincare_db.sql`. הסקריפט יוצר את מסד הנתונים `beauty_app` עם כל הטבלאות ונתוני הדוגמה.
+3. מגדירים שם משתמש וסיסמה של MySQL, ומריצים:
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="הסיסמה_שלך"
+.\mvnw.cmd spring-boot:run
 ```
-3. פותחים בדפדפן: **http://localhost:8080**
-   - לקוחה לדוגמה: `shira@example.com` / `123456`
-   - אנשי מקצוע לדוגמה: `dana@example.com`, `michal@example.com`, `yael@example.com` / `123456`
+אפשר גם לכתוב אותם ישירות ב-`src/main/resources/application.properties`.
 
-### 2. בלי MySQL (להדגמה מהירה, מסד נתונים זמני בזיכרון)
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
-```
+### כניסה לאפליקציה
+פותחים בדפדפן: **http://localhost:8080** (הסיסמה של כל משתמשי הדוגמה: `123456`)
+- לקוחה: `shira@example.com`
+- אנשי מקצוע: `dana@example.com`, `michal@example.com`, `yael@example.com`
+- אחרי הרצת `database/skincare_db.sql` יש גם את הלקוחות `maya.k@example.com` ו-`liat@example.com`, ואת איש המקצוע `hila@example.com`.
 
 ### בדיקות
-```bash
-mvn test
+```powershell
+.\mvnw.cmd test
 ```
 הבדיקות רצות על H2 במצב תאימות ל-MySQL, ולכן לא צריך שרת MySQL כדי להריץ אותן. כל בדיקה ממופה לדרישה במסמך הדרישות.
 
@@ -74,6 +86,8 @@ src/main/resources/data.sql            מאגר אנשי המקצוע המורש
 database/migration_to_requirements.sql עדכון מסד קיים (1)
 database/migration_2_clinic_and_license.sql עדכון מסד קיים (2)
 database/demo_data.sql                 נתוני דוגמה להדגמה
+database/skincare_db.sql               סקריפט מלא: מסד נתונים + טבלאות + נתוני דמה
+docs/index.html                        דף התיעוד (ERD, נקודות קצה, הרשאות, סקריפט, עקיבות)
 ```
 
 ## הרשמת איש מקצוע ואימות רישיון
